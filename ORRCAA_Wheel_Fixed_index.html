@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101c2b">
+  <title>گردونه شانس ORRCAA</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#101c2b;--panel:#1e2b3a;--muted:#aab8c7;--gold:#f7d889;--blue:#1688d4}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:18px 14px calc(22px + env(safe-area-inset-bottom));font-family:Tahoma,Arial,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 0%,#203e59 0%,#142638 45%,#0c1724 100%);display:flex;justify-content:center;align-items:flex-start}
+    .app{width:min(100%,520px);text-align:center}
+    .brand{font-size:13px;letter-spacing:2px;color:#a9d9f6;margin:3px 0 7px;font-weight:700}
+    h1{font-size:25px;margin:0 0 5px;color:#fff}
+    .intro{font-size:14px;color:#c4d1df;margin:0 0 14px;line-height:1.8}
+    .panel{background:linear-gradient(160deg,rgba(37,55,73,.97),rgba(23,37,52,.98));border:1px solid rgba(255,255,255,.13);border-radius:24px;padding:17px 14px 16px;box-shadow:0 18px 45px #0006}
+    .chance{font-size:13px;color:#c6d2df;margin-bottom:10px}
+    .wheel-wrap{position:relative;width:min(84vw,390px);aspect-ratio:1;margin:0 auto 10px;filter:drop-shadow(0 9px 15px #0008)}
+    canvas{width:100%;height:100%;display:block}
+    .pointer{position:absolute;z-index:2;top:-5px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:34px solid #fff0b5;filter:drop-shadow(0 3px 3px #0009)}
+    .center-cap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:25%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#365c79,#102236 70%);border:5px solid #f4d58d;display:grid;place-items:center;font-weight:900;font-size:clamp(11px,3vw,16px);box-shadow:0 2px 10px #0008;pointer-events:none}
+    .status{min-height:27px;font-size:14px;color:#dce7f1;margin:8px 0}
+    button{font:700 17px Tahoma,Arial,sans-serif;border:0;border-radius:15px;padding:15px 18px;width:100%;color:#fff;background:linear-gradient(135deg,#1698e8,#126bb5);box-shadow:0 5px 0 #084b83;cursor:pointer}
+    button:disabled{opacity:.6;cursor:default}
+    .result{display:none;margin-top:15px;padding:14px 12px;border-radius:18px;border:1px solid #e9ca7a;background:linear-gradient(145deg,#263f4c,#172b3b)}
+    .result .congrats{color:#ffe6a4;font-weight:700;font-size:17px}
+    .prize{font-size:23px;font-weight:900;color:#fff1bd;margin:8px 0}
+    .coupon{direction:ltr;display:inline-block;background:#0d1b29;border:1px dashed #f4d58d;border-radius:10px;padding:10px 18px;font:800 19px monospace;letter-spacing:1.5px;user-select:text;min-width:190px}
+    .expiry{font-size:12px;color:#c3d1de;margin-top:8px}
+    .copy{margin-top:10px;padding:10px;font-size:14px;background:linear-gradient(135deg,#258b5c,#176b49);box-shadow:0 4px 0 #0d4b33}
+    .foot{font-size:11px;line-height:1.8;color:#a9b8c7;margin:13px 3px 0}
+    .demo{display:none;color:#ffd88b;font-size:12px;margin-top:7px}
+    @media(max-width:360px){h1{font-size:21px}.panel{padding:13px 9px}.wheel-wrap{width:min(88vw,330px)}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="brand">🐬 ORRCAA | آموزش شنا</div>
+    <h1>🎡 گردونه شانس</h1>
+    <p class="intro">گردونه را بچرخان و جایزه اختصاصی خودت را ببین!</p>
+    <section class="panel">
+      <div class="chance" id="chance">۱۰ بخش مساوی · هر بخش ۱۰٪ شانس</div>
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="700" height="700" aria-label="گردونه شانس با ده بخش"></canvas>
+        <div class="center-cap">ORRCAA</div>
+      </div>
+      <div class="status" id="status">آماده‌ای؟ برای شروع دکمه را بزن.</div>
+      <button id="spin">🎡 چرخاندن گردونه</button>
+      <div class="demo" id="demo">نمایش آزمایشی است؛ نتیجه واقعی باید از ربات صادر شود.</div>
+      <div class="result" id="result">
+        <div class="congrats">🎉 تبریک! این جایزه برای تو ثبت شده:</div>
+        <div class="prize" id="prize"></div>
+        <div style="font-size:12px;color:#c8d5e2;margin:8px 0">کد تخفیف اختصاصی شما</div>
+        <div class="coupon" id="coupon"></div>
+        <div class="expiry" id="expiry"></div>
+        <button class="copy" id="copy">📋 کپی کد تخفیف</button>
+      </div>
+    </section>
+    <p class="foot">هر ۱۰ قسمت گردونه شانس یکسان دارند. کد تخفیف صادرشده فقط یک‌بار قابل استفاده است؛ برای ثبت تخفیف، کد را به مربی نشان بده.</p>
+  </main>
+<script>
+(() => {
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) { tg.ready(); tg.expand(); }
+  const sectors = [
+    {a:'۵٪',b:'تخفیف آموزش',prize:'۵٪ تخفیف آموزش'},
+    {a:'۱۰٪',b:'اصلاح تکنیک',prize:'۱۰٪ تخفیف اصلاح تکنیک'},
+    {a:'۱۰٪',b:'تخفیف آموزش',prize:'۱۰٪ تخفیف آموزش'},
+    {a:'۲۰٪',b:'اصلاح تکنیک',prize:'۲۰٪ تخفیف اصلاح تکنیک'},
+    {a:'۵٪',b:'تخفیف آموزش',prize:'۵٪ تخفیف آموزش'},
+    {a:'۱۰٪',b:'اصلاح تکنیک',prize:'۱۰٪ تخفیف اصلاح تکنیک'},
+    {a:'۱۰٪',b:'تخفیف آموزش',prize:'۱۰٪ تخفیف آموزش'},
+    {a:'۲۰٪',b:'اصلاح تکنیک',prize:'۲۰٪ تخفیف اصلاح تکنیک'},
+    {a:'۵٪',b:'تخفیف آموزش',prize:'۵٪ تخفیف آموزش'},
+    {a:'۱۰٪',b:'اصلاح تکنیک',prize:'۱۰٪ تخفیف اصلاح تکنیک'}
+  ];
+  const colors=['#176da9','#a83d5c','#168b83','#8752a5','#c47c28','#315ba0','#16836b','#a7443b','#6c55a2','#237b91'];
+  const canvas=document.getElementById('wheel'),ctx=canvas.getContext('2d');
+  const spinBtn=document.getElementById('spin');
+  const params=new URLSearchParams(location.search);
+  const rawSlot=params.get('slot');
+  const targetSlot=rawSlot!==null && /^([1-9]|10)$/.test(rawSlot) ? Number(rawSlot)-1 : null;
+  const prizeParam=params.get('prize') || '';
+  const couponParam=params.get('code') || '';
+  const expiryParam=params.get('expires') || '';
+  const isReal=targetSlot!==null && !!prizeParam && !!couponParam;
+  let angle=0, spinning=false, completed=false;
+  const TAU=Math.PI*2,step=TAU/10;
+  function draw(){
+    const cx=350,cy=350,r=326;ctx.clearRect(0,0,700,700);
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);
+    for(let i=0;i<10;i++){
+      const start=-Math.PI/2-step/2+i*step,end=start+step,mid=start+step/2;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,start,end);ctx.closePath();ctx.fillStyle=colors[i];ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#f7dfaa';ctx.stroke();
+      ctx.save();ctx.rotate(mid);ctx.translate(218,0);const flip=Math.cos(mid)<0;ctx.rotate(Math.PI/2+(flip?Math.PI:0));ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.fillStyle='#fff';ctx.shadowColor='#0008';ctx.shadowBlur=3;ctx.font='bold 32px Tahoma,Arial';ctx.fillText(sectors[i].a,0,flip?17:-17);ctx.font='bold 19px Tahoma,Arial';ctx.fillText(sectors[i].b,0,flip?-19:19);ctx.restore();
+    }
+    ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.lineWidth=12;ctx.strokeStyle='#f6d58c';ctx.stroke();ctx.restore();
+  }
+  function easeOut(t){return 1-Math.pow(1-t,4)}
+  function spin(){
+    if(spinning||completed)return;
+    spinning=true;spinBtn.disabled=true;document.getElementById('result').style.display='none';document.getElementById('status').textContent='✨ گردونه در حال چرخش است...';
+    const chosen=isReal?targetSlot:Math.floor(Math.random()*10);
+    const desired=((-(chosen*step))%TAU+TAU)%TAU;
+    const current=((angle%TAU)+TAU)%TAU;
+    const delta=((desired-current)%TAU+TAU)%TAU;
+    const from=angle,to=angle+TAU*6+delta,start=performance.now(),duration=5200;
+    function frame(now){
+      const t=Math.min(1,(now-start)/duration);angle=from+(to-from)*easeOut(t);draw();
+      if(t<1){requestAnimationFrame(frame);return;}
+      angle=to;draw();spinning=false;completed=true;spinBtn.disabled=false;spinBtn.textContent='🔄 نمایش دوباره چرخش';
+      const prize=isReal?prizeParam:sectors[chosen].prize;
+      document.getElementById('status').textContent='🎯 گردونه روی جایزه شما ایستاد!';
+      document.getElementById('prize').textContent=prize;
+      document.getElementById('coupon').textContent=isReal?couponParam:'DEMO-ONLY';
+      document.getElementById('expiry').textContent=expiryParam?'اعتبار تا: '+expiryParam:'';
+      document.getElementById('result').style.display='block';
+      document.getElementById('demo').style.display=isReal?'none':'block';
+      document.getElementById('chance').textContent=isReal?'جایزه قبلاً توسط ربات برای حساب شما ثبت شده است':'حالت پیش‌نمایش';
+      if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    }
+    requestAnimationFrame(frame);
+  }
+  spinBtn.addEventListener('click',()=>{ if(completed){ angle=0;draw();completed=false;spinBtn.textContent='🎡 چرخاندن گردونه'; } spin(); });
+  document.getElementById('copy').addEventListener('click',async()=>{
+    const text=document.getElementById('coupon').textContent;
+    try{await navigator.clipboard.writeText(text);document.getElementById('copy').textContent='✅ کپی شد';}
+    catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('coupon'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);document.getElementById('copy').textContent='کد را انتخاب و کپی کن';}
+  });
+  draw();
+  if(!isReal){document.getElementById('demo').style.display='block';document.getElementById('chance').textContent='پیش‌نمایش گردونه · ۱۰ بخش مساوی';}
+})();
+</script>
+</body>
+</html>
